@@ -9,6 +9,10 @@ h2 { font-size: 1.1rem; margin: 24px 0 8px; }
 form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 input, button { font: inherit; padding: 6px 10px; }
 button { cursor: pointer; }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.quick button { padding: 4px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 4px; font-size: 0.875rem; }
+.quick button[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
+button:disabled { cursor: progress; opacity: 0.6; }
 .hint, #meta { color: var(--muted); font-size: 0.875rem; }
 #status:not(:empty) { margin: 12px 0; }
 #error { background: var(--err-bg); border: 1px solid var(--act); padding: 10px 12px; margin: 12px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; }

@@ -44,7 +44,66 @@ async function loadFeed() {
     proseText: await proseRes.text(),
   }
   $('hotel-name').textContent = `${feed.hotel.name} - night-shift handover`
+  setupMornings(feedMornings(feed.events, feed.hotel.timezone))
   return feed
+}
+
+/** "+08:00" → minutes east of UTC. */
+function offsetMinutes(tz) {
+  const m = /^([+-])(\d{2}):(\d{2})$/.exec(tz)
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0
+}
+
+const addDays = (date, n) => new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
+
+/**
+ * Every morning from the first to the last shift in the feed. A shift ends at
+ * 07:00 hotel time, so an entry after 07:00 belongs to the next morning. The
+ * range is filled day by day: a night logged only in prose (no events) still
+ * gets a button.
+ */
+function feedMornings(events, tz) {
+  const off = offsetMinutes(tz)
+  const mornings = events
+    .map((e) => Date.parse(e.timestamp))
+    .filter((ms) => !Number.isNaN(ms))
+    .map((ms) => {
+      const local = new Date(ms + off * 60_000)
+      const date = local.toISOString().slice(0, 10)
+      const afterShiftEnd = local.getUTCHours() * 3600 + local.getUTCMinutes() * 60 + local.getUTCSeconds() > 7 * 3600
+      return afterShiftEnd ? addDays(date, 1) : date
+    })
+    .sort()
+  if (mornings.length === 0) return []
+  const out = []
+  for (let d = mornings[0]; d <= mornings[mornings.length - 1]; d = addDays(d, 1)) out.push(d)
+  return out
+}
+
+function setupMornings(mornings) {
+  if (mornings.length === 0) return
+  const input = $('morning')
+  input.min = mornings[0]
+  input.max = mornings[mornings.length - 1]
+  if (!input.value || input.value < input.min || input.value > input.max) input.value = input.max
+  const label = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+  $('quick').replaceChildren(
+    ...mornings.map((d) => {
+      const b = el('button', { type: 'button', 'data-date': d, text: label(d) })
+      b.addEventListener('click', () => {
+        input.value = d
+        generate()
+      })
+      return b
+    }),
+  )
+  markActive()
+}
+
+function markActive() {
+  for (const b of $('quick').querySelectorAll('button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.date === $('morning').value))
+  }
 }
 
 function setLoading(on) {
@@ -58,8 +117,6 @@ function showError(message) {
 }
 
 async function generate() {
-  const morningDate = $('morning').value
-  if (!morningDate) return
   inFlight?.abort()
   const controller = new AbortController()
   inFlight = controller
@@ -69,6 +126,9 @@ async function generate() {
   setLoading(true)
   try {
     const f = await loadFeed()
+    const morningDate = $('morning').value
+    if (!morningDate) throw new Error('Pick a morning first')
+    markActive()
     const res = await fetch('/handover', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -133,7 +193,6 @@ function renderSource(id, s) {
   ])
 }
 
-$('morning').value = '2026-05-30'
 $('controls').addEventListener('submit', (e) => {
   e.preventDefault()
   generate()
