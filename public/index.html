@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night Handover</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1 id="hotel-name">Night-shift handover</h1>
+    <form id="controls">
+      <label for="morning">Morning of</label>
+      <input type="date" id="morning" required>
+      <button type="submit" id="generate">Generate</button>
+    </form>
+    <p class="hint">Uses the sample feed (<a href="/data/events.json">events.json</a>, <a href="/data/night-logs.md">night-logs.md</a>) and the same <code>POST /handover</code> API.</p>
+  </header>
+
+  <main>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="error" role="alert" hidden>
+      <span id="error-text"></span>
+      <button type="button" id="retry">Retry</button>
+    </div>
+    <section id="warnings" hidden>
+      <h2>Check first</h2>
+      <ul id="warning-list"></ul>
+    </section>
+    <section id="result" hidden>
+      <p id="meta"></p>
+      <div id="groups"></div>
+    </section>
+  </main>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
