@@ -29,3 +29,18 @@ export class LlmError extends Error {
     this.name = 'LlmError'
   }
 }
+
+/** No API key configured. Maps to 503; never retried usefully. */
+export class LlmNotConfiguredError extends LlmError {
+  constructor() {
+    super('model not configured')
+    this.name = 'LlmNotConfiguredError'
+  }
+}
+
+export const unconfiguredLlm: LlmClient = {
+  model: 'none',
+  complete: async () => {
+    throw new LlmNotConfiguredError()
+  },
+}

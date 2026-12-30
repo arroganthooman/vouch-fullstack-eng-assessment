@@ -1,13 +1,15 @@
+import { existsSync } from 'node:fs'
 import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
+import { createApp } from './app.js'
+import { GeminiClient } from './llm/gemini.js'
+import { rootLogger } from './log.js'
 
-export const app = new Hono()
+if (existsSync('.env')) process.loadEnvFile('.env')
 
-app.get('/health', (c) => c.json({ ok: true }))
+const apiKey = process.env.GEMINI_API_KEY
+const model = process.env.MODEL ?? 'gemini-3.5-flash-lite'
+if (!apiKey) rootLogger.warn('GEMINI_API_KEY not set; /handover will return 503 for non-empty input')
 
-if (process.env.NODE_ENV !== 'test') {
-  const port = Number(process.env.PORT ?? 3000)
-  serve({ fetch: app.fetch, port }, (info) => {
-    console.log(`listening on :${info.port}`)
-  })
-}
+const app = createApp({ llm: apiKey ? new GeminiClient(apiKey, model) : null, log: rootLogger })
+const port = Number(process.env.PORT ?? 3000)
+serve({ fetch: app.fetch, port }, (info) => rootLogger.info({ port: info.port, model }, 'listening'))
