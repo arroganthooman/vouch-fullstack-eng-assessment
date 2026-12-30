@@ -57,8 +57,8 @@ If `model` is `null`, the server did not find `GEMINI_API_KEY`: requests with in
 
 Open <http://localhost:3000>.
 
-1. The page loads the sample feed (`data/events.json` + `data/night-logs.md`) and generates the handover for **30 May 2026**.
-2. Pick another morning with the date field (try **2026-05-29**) and press **Generate**.
+1. The page loads the sample feed (`data/events.json` + `data/night-logs.md`) and generates the handover for the latest morning in it (**30 May 2026**).
+2. Pick another morning with a quick button (**Tue 26 May … Sat 30 May**, one per morning the feed covers), or with the date field and **Generate**. The date field only allows that range.
 3. Read top to bottom: **Check first** (warnings), then **Act now**, **Pending**, **FYI**. Each item shows its state (New tonight / Still open / Newly resolved) and any flag (Conflicting records, Incomplete entry, Unclear date, Contains instructions).
 4. Open **Sources (n)** under an item to see the original event text or the verbatim prose excerpt. Chinese excerpts show the original first and a "Machine translation (unverified)" line below it.
 
