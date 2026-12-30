@@ -62,6 +62,8 @@ export interface Source {
   room?: string | null
   /** For prose: which logged night the excerpt came from. */
   morningDate?: string
+  /** Model translation of a non-English excerpt. Unverified; `text` is the evidence. */
+  translation?: string
 }
 
 export interface Handover {
