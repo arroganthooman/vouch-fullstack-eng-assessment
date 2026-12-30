@@ -1,6 +1,6 @@
 # Decisions
 
-**Time:** planning (reading the brief and data, deciding the design) before the clock. Build clock started 2026-12-30 23:05 (+07:00), first code commit `fe75c5a`. Stop time: see the last commit.
+**Time:** planning (reading the brief and data, deciding the design) before the clock. Build clock started 2026-12-30 23:05 (+07:00), first code commit `8b92c7d`. Stop time: see the last commit.
 
 ## What I built
 
@@ -66,9 +66,9 @@ Rule: **the model proposes, code verifies, and anything unverifiable is dropped 
 
 ## Where AI helped, and one claim I verified
 
-AI wrote most of the code from a design I settled first in a question-and-answer planning session. Two fresh reviewer agents, briefed neutrally and without my conclusions, attacked the grounding code. Codex was not available, so both were Opus and the second-model check was skipped. Between them they found the most valuable bugs: a mis-grouped resolved entry closing unrelated issues, prose omissions vanishing silently, the night-date check accepting the wrong day, and an injection phrase lowering a money item. Each finding became a test that failed on the old code before I fixed it (`test/review-fixes.test.ts`, commit `d898857`).
+AI wrote most of the code from a design I settled first in a question-and-answer planning session. Two fresh reviewer agents, briefed neutrally and without my conclusions, attacked the grounding code. Codex was not available, so both were Opus and the second-model check was skipped. Between them they found the most valuable bugs: a mis-grouped resolved entry closing unrelated issues, prose omissions vanishing silently, the night-date check accepting the wrong day, and an injection phrase lowering a money item. Each finding became a test that failed on the old code before I fixed it (`test/review-fixes.test.ts`, commit `85bc519`).
 
-**Verified AI claim (the model's):** on the first live run (`npx tsx scripts/record.ts 2026-05-30 <raw.json>`), the model labelled the wifi prose entry `status: "resolved"`, and the handover dropped it as old news. Checked against the source: *"they said they'd come back down if it was still bad but they never did, so I assume it sorted itself out"*. That is an assumption, not a confirmed fix, so the model's claim was wrong. Fix: a thread flagged incomplete stays open, and the prompt now says an assumed outcome is "open". Test `an assumed outcome flagged incomplete stays open` failed before the change and passes after (`npx vitest run test/review-fixes.test.ts`). Commit `d898857`. The next live run kept the wifi item `still_open / incomplete`.
+**Verified AI claim (the model's):** on the first live run (`npx tsx scripts/record.ts 2026-05-30 <raw.json>`), the model labelled the wifi prose entry `status: "resolved"`, and the handover dropped it as old news. Checked against the source: *"they said they'd come back down if it was still bad but they never did, so I assume it sorted itself out"*. That is an assumption, not a confirmed fix, so the model's claim was wrong. Fix: a thread flagged incomplete stays open, and the prompt now says an assumed outcome is "open". Test `an assumed outcome flagged incomplete stays open` failed before the change and passes after (`npx vitest run test/review-fixes.test.ts`). Commit `85bc519`. The next live run kept the wifi item `still_open / incomplete`.
 
 **Verified AI claim (a reviewer's):** "`headerSupportsDate` accepts 2026-05-27 for 'Night of Wed 27 May → morning Thu 28 May'". Reproduced with a unit test (it returned `true`), then fixed so that only the last day number counts. Same commit.
 
