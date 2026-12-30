@@ -7,57 +7,73 @@
   ],
   "proseEntries": [
     {
+      "id": "p0",
+      "excerpt": "Hi all, covering tonight, system was down most of the shift so writing this up by hand, sorry if messy.",
+      "translation": "",
+      "room": "",
+      "status": "info"
+    },
+    {
       "id": "p1",
       "excerpt": "One late check-in around 1am, gentleman in 210, all fine, deposit taken.",
       "translation": "",
+      "room": "210",
       "status": "info"
     },
     {
       "id": "p2",
       "excerpt": "Room 112 aircon — maintenance finally came to look at it tonight. Bad news, he says it's the compressor and the part needs to be ordered in, will take a few days. So 112 stays out of order for now. The guest who was originally in there is fine, still in 115.",
       "translation": "",
+      "room": "112",
       "status": "open"
     },
     {
       "id": "p3",
       "excerpt": "The leak in the 2nd floor corridor (near 215) got worse tonight — there was a steady drip and the carpet was getting soaked, so I put a bucket down and moved the wet floor sign. I tried the maintenance line and the building management emergency number, eventually got through to building management who said they'd send someone but no one came before I left. Still not fixed. Please chase this first thing, it's right outside a guest room.",
       "translation": "",
+      "room": "215",
       "status": "open"
     },
     {
       "id": "p4",
       "excerpt": "312 那个 no-show（昨晚的 guaranteed booking）— 我已经按 booking terms 帮他收了一晚的费用了，这件事 settle 了。",
       "translation": "The no-show for 312 (last night's guaranteed booking): I have charged one night per the booking terms; this matter is settled.",
+      "room": "312",
       "status": "resolved"
     },
     {
       "id": "p5",
       "excerpt": "Someone called down from one of the upper floor rooms around 3am complaining the wifi kept dropping. I couldn't catch which room it was and the line cut off, they said they'd come back down if it was still bad but they never did, so I assume it sorted itself out.",
       "translation": "",
+      "room": "",
       "status": "open"
     },
     {
       "id": "p6",
       "excerpt": "309 — the guy with the deposit issue from Tuesday is still not settled, he came in very late and I didn't want to chase him at 2am. Still no deposit on file. Passing it on again.",
       "translation": "",
+      "room": "309",
       "status": "open"
     },
     {
       "id": "p7",
       "excerpt": "Did my rounds on the 2nd floor and noticed 205 had the door ajar, bed clearly not slept in, no luggage anywhere in the room. The system still shows Mr Chen in 205 as in-house, but it looks like nobody's been in there for a day or two. Flagging in case he checked out early and it never got recorded — someone should reconcile this before we keep billing him for the room.",
       "translation": "",
+      "room": "205",
       "status": "open"
     },
     {
       "id": "p8",
       "excerpt": "208 房的客人刚才下来说房间的保险箱打不开了，他的护照和一些现金锁在里面，明天一早要退房赶飞机。试过重设密码也不行，要尽快找维修或保险箱公司来开，不然他走不了。",
       "translation": "The guest in 208 just came down: the room safe will not open, with his passport and some cash locked inside. He checks out early tomorrow morning to catch a flight. Resetting the code did not work; maintenance or a safe company is needed as soon as possible or he cannot leave.",
+      "room": "208",
       "status": "open"
     },
     {
       "id": "p9",
       "excerpt": "Coffee machine in the back is acting up too but that's a daytime problem.",
       "translation": "",
+      "room": "",
       "status": "open"
     }
   ],
@@ -285,6 +301,15 @@
         "evt_0011"
       ],
       "text": "Walk-in turned away.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "p0"
+      ],
+      "text": "Relief cover; system was down for most of the shift.",
       "category": "info",
       "flag": "none",
       "flagReason": ""

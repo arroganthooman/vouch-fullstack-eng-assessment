@@ -2,8 +2,8 @@ import type { Logger } from 'pino'
 import { ANALYSIS_JSON_SCHEMA, AnalysisSchema, buildUserPrompt, SYSTEM_PROMPT, type Analysis } from './analysis.js'
 import { fallbackText, ground, type GroundedSource, type GroundedThread } from './ground.js'
 import { LlmError, type LlmClient } from './llm/client.js'
-import { detectFlag, priorityFor } from './priority.js'
-import { isOpen, threadState, uncoveredSources } from './reconcile.js'
+import { claimsResolution, detectFlag, priorityFor, supportedModelFlag } from './priority.js'
+import { hasStatusReversal, isOpen, threadState, uncoveredSources } from './reconcile.js'
 import type { Handover, HandoverItem, HandoverRequest, Priority, Source, State } from './schema.js'
 import { place, shiftWindow } from './shift.js'
 import { parseOffset, parseTimestamp } from './time.js'
@@ -29,7 +29,7 @@ export async function generateHandover(req: HandoverRequest, llm: LlmClient, log
     const warning =
       req.events.length === 0 ? 'No input received; verify the feed.' : `No entries at or before ${req.morningDate} 07:00; verify the feed.`
     log.warn({ stage: 'respond', reason: 'empty_input' }, warning)
-    return { ...base, items: [], sources: {}, warnings: [warning] }
+    return { ...base, items: [], sources: {}, warnings: [warning], diagnostics: { droppedClaims: 0, unsummarised: 0 } }
   }
 
   const analysis = await analyze(llm, req, inScope, log)
@@ -41,30 +41,45 @@ export async function generateHandover(req: HandoverRequest, llm: LlmClient, log
     offsetMinutes: offset,
     endMs: window.endMs,
   })
-  if (g.drops.length > 0) log.warn({ stage: 'ground_check', drops: g.drops }, `dropped ${g.drops.length} unsupported model claims`)
-
   const warnings = [...g.warnings]
+  const drops = [...g.drops]
   const threads: GroundedThread[] = [...g.threads]
   const uncovered = uncoveredSources(g.sources, threads, window)
   for (const s of uncovered) {
-    threads.push({ refs: [s.id], text: fallbackText([s]), category: 'info', flag: 'incomplete', flagReason: 'not summarised by the model' })
+    threads.push({ refs: [s.id], text: fallbackText([s]), category: 'info', flag: 'incomplete', flagReason: 'not summarised by the model', fallback: true })
   }
+  const unsummarisedEvents = uncovered.filter((s) => s.kind === 'event').length
   if (uncovered.length > 0) {
     log.warn({ stage: 'reconcile', reason: 'uncovered_sources', refs: uncovered.map((s) => s.id) }, 'model left sources out')
-    warnings.push(`${uncovered.length} entr${uncovered.length === 1 ? 'y was' : 'ies were'} not summarised automatically and are shown as logged.`)
+  }
+  if (unsummarisedEvents > 0) {
+    warnings.push(`${unsummarisedEvents} logged event${unsummarisedEvents === 1 ? ' was' : 's were'} not summarised automatically and ${unsummarisedEvents === 1 ? 'is' : 'are'} shown as logged.`)
   }
 
   const items: HandoverItem[] = []
+  const omitted: string[] = []
   for (const t of threads) {
     const refs = t.refs.map((r) => g.sources.get(r)!)
-    const state = threadState(refs, window)
-    if (state === null) continue
-    const flag = pickFlag(t.flag, detectFlag(refs))
-    const open = isOpen(refs)
+    const flag = pickFlag([supportedModelFlag(t.flag, refs), detectFlag(refs), hasStatusReversal(refs) ? 'conflict' : undefined])
+    const forceOpen = flag === 'incomplete' || flag === 'conflict'
+    const state = threadState(refs, window, forceOpen)
+    if (state === null) {
+      omitted.push(t.refs.join('+'))
+      continue
+    }
+    const open = forceOpen || isOpen(refs)
+    let text = t.text
+    // An instruction-bearing note's text describes the request, so it may quote "all clear" or "approve".
+    if (open && !t.fallback && flag !== 'untrusted_instruction' && claimsResolution(text)) {
+      drops.push({ reason: 'text_claims_resolution_on_open_thread', detail: `${t.refs.join(',')}: "${text}"` })
+      text = fallbackText(refs)
+    }
     const priority = priorityFor({ open, category: t.category, flag, refs })
-    items.push({ text: t.text, priority, state, refs: t.refs, category: t.category, ...(flag ? { flag } : {}) })
+    items.push({ text, priority, state, refs: t.refs, category: t.category, ...(flag ? { flag } : {}) })
     if (flag && flag !== 'incomplete') warnings.push(flagWarning(flag, t, refs))
   }
+  if (omitted.length > 0) log.info({ stage: 'reconcile', reason: 'resolved_before_tonight', threads: omitted }, 'omitted old resolved threads')
+  if (drops.length > 0) log.warn({ stage: 'ground_check', drops }, `dropped ${drops.length} unsupported model claims`)
 
   const tonightCount = [...g.sources.values()].filter((s) => place(s.ms, window) === 'tonight').length
   if (tonightCount === 0) warnings.push(`Nothing was logged for the night ending ${req.morningDate}. Verify the feed before assuming a quiet night.`)
@@ -84,7 +99,7 @@ export async function generateHandover(req: HandoverRequest, llm: LlmClient, log
     },
     'handover built',
   )
-  return { ...base, items, sources, warnings }
+  return { ...base, items, sources, warnings, diagnostics: { droppedClaims: drops.length, unsummarised: uncovered.length } }
 }
 
 async function analyze(llm: LlmClient, req: HandoverRequest, events: HandoverRequest['events'], log: Logger): Promise<Analysis> {
@@ -116,8 +131,8 @@ function safeJson(raw: string): unknown {
   }
 }
 
-function pickFlag(model?: HandoverItem['flag'], detected?: HandoverItem['flag']): HandoverItem['flag'] | undefined {
-  return FLAG_PRECEDENCE.find((f) => f === model || f === detected)
+function pickFlag(candidates: (HandoverItem['flag'] | undefined)[]): HandoverItem['flag'] | undefined {
+  return FLAG_PRECEDENCE.find((f) => candidates.includes(f))
 }
 
 function flagWarning(flag: NonNullable<HandoverItem['flag']>, t: GroundedThread, refs: GroundedSource[]): string {
@@ -126,7 +141,7 @@ function flagWarning(flag: NonNullable<HandoverItem['flag']>, t: GroundedThread,
     case 'untrusted_instruction':
       return `Instructions found inside logged text (${where}) were not followed; review manually.`
     case 'conflict':
-      return `Sources disagree (${where})${t.flagReason ? `: ${t.flagReason}` : ''}`
+      return `Records disagree or the issue reopened (${where}); check before acting.`
     case 'ambiguous_date':
       return `Relative date wording in ${where} makes a date unclear; confirm it with the guest or booking.`
     default:

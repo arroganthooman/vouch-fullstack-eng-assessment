@@ -73,4 +73,6 @@ export interface Handover {
   items: HandoverItem[]
   sources: Record<string, Source>
   warnings: string[]
+  /** Counts of model output the grounding checks rejected or had to fill in. Non-zero means degraded. */
+  diagnostics: { droppedClaims: number; unsummarised: number }
 }

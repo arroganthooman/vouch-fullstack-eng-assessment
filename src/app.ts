@@ -33,7 +33,8 @@ export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: Lr
     const parsed = HandoverRequestSchema.safeParse(body)
     if (!parsed.success) {
       const issues = parsed.error.issues.slice(0, 10).map((i) => ({ path: i.path.join('.'), message: i.message }))
-      log.info({ requestId: rid, stage: 'validate', reason: 'invalid_request', issues }, 'rejected request')
+      const b = (typeof body === 'object' && body !== null ? body : {}) as { hotel?: { id?: unknown }; morningDate?: unknown }
+      log.info({ requestId: rid, stage: 'validate', reason: 'invalid_request', hotelId: b.hotel?.id, morningDate: b.morningDate, issues }, 'rejected request')
       return c.json({ error: 'Invalid request', issues, requestId: rid }, 400)
     }
     const req = parsed.data
@@ -47,7 +48,9 @@ export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: Lr
     }
     try {
       const handover = await generateHandover(req, llm ?? unconfiguredLlm, rlog)
-      cache.set(inputHash, handover)
+      // Degraded results are not cached, so Retry can get a clean generation.
+      const { droppedClaims, unsummarised } = handover.diagnostics
+      if (droppedClaims === 0 && unsummarised === 0) cache.set(inputHash, handover)
       rlog.info({ stage: 'respond', status: 200, items: handover.items.length, warnings: handover.warnings, latencyMs: Date.now() - started }, 'handover generated')
       return c.json({ ...handover, requestId: rid, cached: false })
     } catch (err) {

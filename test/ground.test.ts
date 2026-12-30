@@ -52,8 +52,8 @@ describe('ground', () => {
     const r = run({
       sections: [section],
       proseEntries: [
-        { id: 'p1', excerpt: '312 那个 no-show — 已经收了一晚的费用了。', translation: 'Charged one night.', status: 'resolved' },
-        { id: 'p2', excerpt: 'Guest in 401 asked for a late checkout.', translation: '', status: 'open' },
+        { id: 'p1', excerpt: '312 那个 no-show — 已经收了一晚的费用了。', translation: 'Charged one night.', room: '312', status: 'resolved' },
+        { id: 'p2', excerpt: 'Guest in 401 asked for a late checkout.', translation: '', room: '401', status: 'open' },
       ],
     })
     expect(r.sources.get('p1')).toMatchObject({ kind: 'prose', morningDate: '2026-05-28', status: 'resolved' })
@@ -64,14 +64,14 @@ describe('ground', () => {
   it('does not place prose when the claimed date does not match the header', () => {
     const r = run({
       sections: [{ ...section, morningDate: '2026-05-29' }],
-      proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', status: 'open' }],
+      proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', room: '112', status: 'open' }],
     })
     expect(r.sources.has('p1')).toBe(false)
-    expect(r.warnings.join(' ')).toMatch(/Could not confirm the date/)
+    expect(r.warnings.join(' ')).toMatch(/could not be dated/)
   })
 
   it('excludes events and prose nights after the requested morning', () => {
-    const r = run({ sections: [section], proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', status: 'open' }] }, '2026-05-27')
+    const r = run({ sections: [section], proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', room: '112', status: 'open' }] }, '2026-05-27')
     expect(r.sources.has('evt_late')).toBe(false)
     expect(r.sources.has('p1')).toBe(false)
   })
@@ -96,8 +96,15 @@ describe('ground', () => {
     expect(r.drops).toContainEqual(expect.objectContaining({ reason: 'text_unsupported_numbers' }))
   })
 
-  it('assumes undated prose is tonight but warns', () => {
-    const r = run({ proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', status: 'open' }] })
+  it('assumes prose with no night header at all is tonight, but warns', () => {
+    const r = ground({
+      events: [],
+      proseText: 'Room 112 aircon still broken, guest moved.',
+      analysis: { sections: [], proseEntries: [{ id: 'p1', excerpt: 'Room 112 aircon', translation: '', room: '112', status: 'open' }], threads: [] },
+      morningDate: '2026-05-29',
+      offsetMinutes: OFFSET,
+      endMs: shiftWindow('2026-05-29', OFFSET).endMs,
+    })
     expect(r.sources.get('p1')?.morningDate).toBe('2026-05-29')
     expect(r.warnings.join(' ')).toMatch(/no dated night header/)
   })
