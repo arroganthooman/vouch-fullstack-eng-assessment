@@ -191,6 +191,15 @@ describe('priority and flags', () => {
     expect(itemFor(h, 'p8')!.priority).toBe('act')
   })
 
+  it('prose about billing is act even when the model splits it from its event (205)', async () => {
+    const h = await run('2026-05-30', (a) => {
+      a.threads = a.threads.filter((t) => !t.refs.includes('p7'))
+      a.threads.push({ refs: ['p7'], text: 'Room 205 looks unused though the system shows Mr Chen in-house.', category: 'operations', flag: 'incomplete', flagReason: '' })
+      a.threads.push({ refs: ['evt_0024'], text: 'Daniel Chen checked in to 205.', category: 'info', flag: 'none', flagReason: '' })
+    })
+    expect(itemFor(h, 'p7')!.priority).toBe('act')
+  })
+
   it('an ambiguous_date flag needs relative-date wording in the sources', async () => {
     const h = await run('2026-05-30', (a) => {
       Object.assign(thread(a, 'evt_0017'), { flag: 'ambiguous_date' })

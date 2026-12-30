@@ -20,7 +20,7 @@ const ACT_EVENT_TYPES = new Set([
 
 /** Money, compliance, safety and blocked-guest words in source text, for prose and unknown event types. */
 const ACT_KEYWORDS_RE =
-  /\b(passports?|deposits?|refunds?|charged?|charges|damage fee|leak(s|ing)?|flood(ed|ing)?|smoke|fire|unwell|ambulance|injur(y|ed)|police|locked (in|out)|safe)\b|护照|押金|退款|收费|费用|漏水|火|烟|保险箱|救护车/i
+  /\b(passports?|deposits?|refunds?|charged?|charges|bill(s|ed|ing)?|payments?|invoices?|credit|damage fee|leak(s|ing)?|flood(ed|ing)?|smoke|fire|unwell|ambulance|injur(y|ed)|police|locked (in|out)|safe)\b|护照|押金|退款|收费|费用|漏水|火|烟|保险箱|救护车/i
 
 const RANK: Record<Priority, number> = { fyi: 0, pending: 1, act: 2 }
 const max = (a: Priority, b: Priority): Priority => (RANK[a] >= RANK[b] ? a : b)
