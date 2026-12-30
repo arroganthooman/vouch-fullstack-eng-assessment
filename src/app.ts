@@ -7,10 +7,10 @@ import type { Logger } from 'pino'
 import { hashKey, LruCache } from './cache.js'
 import { PROMPT_VERSION } from './analysis.js'
 import { generateHandover } from './handover.js'
-import { LlmError, LlmNotConfiguredError, LlmQuotaError, unconfiguredLlm, type LlmClient } from './llm/client.js'
+import { LlmError, LlmNotConfiguredError, LlmQuotaError, LlmUnavailableError, unconfiguredLlm, type LlmClient } from './llm/client.js'
 import { HandoverRequestSchema, type Handover } from './schema.js'
 
-export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: LruCache<Handover> }) {
+export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: LruCache<Handover>; retryDelayMs?: number }) {
   const { llm, log } = deps
   const cache = deps.cache ?? new LruCache<Handover>()
   const app = new Hono()
@@ -47,17 +47,19 @@ export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: Lr
       return c.json({ ...hit, requestId: rid, cached: true })
     }
     try {
-      const handover = await generateHandover(req, llm ?? unconfiguredLlm, rlog)
+      const handover = await generateHandover(req, llm ?? unconfiguredLlm, rlog, { retryDelayMs: deps.retryDelayMs })
       // Degraded results are not cached, so Retry can get a clean generation.
       const { droppedClaims, unsummarised } = handover.diagnostics
       if (droppedClaims === 0 && unsummarised === 0) cache.set(inputHash, handover)
       rlog.info({ stage: 'respond', status: 200, items: handover.items.length, warnings: handover.warnings, latencyMs: Date.now() - started }, 'handover generated')
       return c.json({ ...handover, requestId: rid, cached: false })
     } catch (err) {
-      if (err instanceof LlmQuotaError) {
-        rlog.warn({ stage: 'respond', status: 503, reason: 'quota' }, err.message)
+      if (err instanceof LlmUnavailableError) {
+        const quota = err instanceof LlmQuotaError
+        rlog.warn({ stage: 'respond', status: 503, reason: quota ? 'quota' : 'provider_unavailable' }, err.message)
         c.header('Retry-After', String(err.retryAfterSeconds))
-        return c.json({ error: 'Model quota exhausted; retry later', requestId: rid }, 503)
+        const msg = quota ? 'Model quota exhausted' : 'Model provider temporarily unavailable'
+        return c.json({ error: `${msg}; retry later. This is not an empty handover.`, requestId: rid }, 503)
       }
       if (err instanceof LlmNotConfiguredError) {
         rlog.error({ stage: 'respond', status: 503, reason: 'llm_not_configured' }, 'GEMINI_API_KEY missing')

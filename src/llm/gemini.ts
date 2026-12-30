@@ -1,5 +1,5 @@
 import { ApiError, GoogleGenAI } from '@google/genai'
-import { LlmError, LlmQuotaError, type LlmClient, type LlmRequest } from './client.js'
+import { LlmError, LlmQuotaError, LlmUnavailableError, type LlmClient, type LlmRequest } from './client.js'
 
 export class GeminiClient implements LlmClient {
   private readonly ai: GoogleGenAI
@@ -7,7 +7,7 @@ export class GeminiClient implements LlmClient {
   constructor(
     apiKey: string,
     readonly model: string,
-    private readonly timeoutMs = 60_000,
+    private readonly timeoutMs = 40_000,
   ) {
     this.ai = new GoogleGenAI({ apiKey })
   }
@@ -32,6 +32,12 @@ export class GeminiClient implements LlmClient {
       if (err instanceof LlmError) throw err
       if (err instanceof ApiError && err.status === 429) {
         throw new LlmQuotaError('model quota exhausted', 60)
+      }
+      if (err instanceof ApiError && err.status >= 500) {
+        throw new LlmUnavailableError(`provider unavailable (${err.status})`, 30)
+      }
+      if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+        throw new LlmUnavailableError('provider timed out', 30)
       }
       throw new LlmError(err instanceof Error ? err.message : String(err), { cause: err })
     }

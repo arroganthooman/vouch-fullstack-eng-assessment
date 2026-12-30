@@ -11,13 +11,21 @@ export interface LlmClient {
   complete(req: LlmRequest): Promise<string>
 }
 
-/** The provider refused for rate or quota reasons. Maps to 503 + Retry-After. */
-export class LlmQuotaError extends Error {
+/** The provider is temporarily unavailable (overloaded, 5xx). Retried once with backoff, then 503 + Retry-After. */
+export class LlmUnavailableError extends Error {
   constructor(
     message: string,
-    readonly retryAfterSeconds = 60,
+    readonly retryAfterSeconds = 30,
   ) {
     super(message)
+    this.name = 'LlmUnavailableError'
+  }
+}
+
+/** The provider refused for rate or quota reasons. Not retried; 503 + Retry-After. */
+export class LlmQuotaError extends LlmUnavailableError {
+  constructor(message: string, retryAfterSeconds = 60) {
+    super(message, retryAfterSeconds)
     this.name = 'LlmQuotaError'
   }
 }

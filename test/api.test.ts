@@ -68,3 +68,27 @@ describe('POST /handover', () => {
     expect(res.status).toBe(503)
   })
 })
+
+describe('provider outages', () => {
+  it('maps a temporary provider outage to 503 with Retry-After after one backoff retry', async () => {
+    const { LlmUnavailableError } = await import('../src/llm/client.js')
+    const llm = new StubLlm(() => {
+      throw new LlmUnavailableError('model overloaded', 20)
+    })
+    const res = await post(createApp({ llm, log: silentLog, retryDelayMs: 0 }), sampleRequest('2026-05-30'))
+    expect(res.status).toBe(503)
+    expect(res.headers.get('retry-after')).toBe('20')
+    expect(llm.calls).toHaveLength(2)
+  })
+
+  it('recovers when the retry succeeds', async () => {
+    const { LlmUnavailableError } = await import('../src/llm/client.js')
+    let n = 0
+    const llm = new StubLlm(() => {
+      if (n++ === 0) throw new LlmUnavailableError('model overloaded', 20)
+      return sampleAnalysis
+    })
+    const res = await post(createApp({ llm, log: silentLog, retryDelayMs: 0 }), sampleRequest('2026-05-30'))
+    expect(res.status).toBe(200)
+  })
+})

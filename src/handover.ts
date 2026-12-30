@@ -1,7 +1,7 @@
 import type { Logger } from 'pino'
 import { ANALYSIS_JSON_SCHEMA, AnalysisSchema, buildUserPrompt, SYSTEM_PROMPT, type Analysis } from './analysis.js'
 import { fallbackText, ground, type GroundedSource, type GroundedThread } from './ground.js'
-import { LlmError, type LlmClient } from './llm/client.js'
+import { LlmError, LlmQuotaError, LlmUnavailableError, type LlmClient } from './llm/client.js'
 import { claimsResolution, detectFlag, priorityFor, supportedModelFlag } from './priority.js'
 import { hasStatusReversal, isOpen, threadState, uncoveredSources } from './reconcile.js'
 import type { Handover, HandoverItem, HandoverRequest, Priority, Source, State } from './schema.js'
@@ -12,7 +12,12 @@ const FLAG_PRECEDENCE: NonNullable<HandoverItem['flag']>[] = ['untrusted_instruc
 const PRIORITY_ORDER: Record<Priority, number> = { act: 0, pending: 1, fyi: 2 }
 const STATE_ORDER: Record<State, number> = { new_tonight: 0, still_open: 1, newly_resolved: 2, resolved_earlier: 3 }
 
-export async function generateHandover(req: HandoverRequest, llm: LlmClient, log: Logger): Promise<Handover> {
+export interface GenerateOptions {
+  /** Backoff before retrying a temporary provider outage. */
+  retryDelayMs?: number
+}
+
+export async function generateHandover(req: HandoverRequest, llm: LlmClient, log: Logger, opts: GenerateOptions = {}): Promise<Handover> {
   const offset = parseOffset(req.hotel.timezone)!
   const window = shiftWindow(req.morningDate, offset)
   const base = {
@@ -32,7 +37,7 @@ export async function generateHandover(req: HandoverRequest, llm: LlmClient, log
     return { ...base, items: [], sources: {}, warnings: [warning], diagnostics: { droppedClaims: 0, unsummarised: 0 } }
   }
 
-  const analysis = await analyze(llm, req, inScope, log)
+  const analysis = await analyze(llm, req, inScope, log, opts.retryDelayMs ?? 2_000)
   const g = ground({
     events: inScope,
     proseText: req.proseText,
@@ -102,7 +107,7 @@ export async function generateHandover(req: HandoverRequest, llm: LlmClient, log
   return { ...base, items, sources, warnings, diagnostics: { droppedClaims: drops.length, unsummarised: uncovered.length } }
 }
 
-async function analyze(llm: LlmClient, req: HandoverRequest, events: HandoverRequest['events'], log: Logger): Promise<Analysis> {
+async function analyze(llm: LlmClient, req: HandoverRequest, events: HandoverRequest['events'], log: Logger, retryDelayMs: number): Promise<Analysis> {
   const user = buildUserPrompt(events, req.proseText, req.hotel.name, req.morningDate)
   let lastError: unknown
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -115,7 +120,14 @@ async function analyze(llm: LlmClient, req: HandoverRequest, events: HandoverReq
       lastError = new LlmError(`model output failed schema: ${parsed.error.issues.slice(0, 3).map((i) => i.path.join('.')).join(', ')}`)
       log.warn({ stage: 'llm_call', attempt, reason: 'schema_mismatch', rawPreview: raw.slice(0, 500) }, 'model output rejected')
     } catch (err) {
-      if (!(err instanceof LlmError)) throw err // quota errors are not retried here
+      if (err instanceof LlmQuotaError) throw err // retrying burns more quota
+      if (err instanceof LlmUnavailableError) {
+        log.warn({ stage: 'llm_call', attempt, reason: err.message, latencyMs: Date.now() - started }, 'provider unavailable')
+        if (attempt === 2) throw err
+        await new Promise((r) => setTimeout(r, retryDelayMs))
+        continue
+      }
+      if (!(err instanceof LlmError)) throw err
       lastError = err
       log.warn({ stage: 'llm_call', attempt, reason: err.message, latencyMs: Date.now() - started }, 'model call failed')
     }
