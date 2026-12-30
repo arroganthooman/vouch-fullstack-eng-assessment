@@ -16,6 +16,6 @@ describe.runIf(process.env.RUN_LIVE === '1')('live model', () => {
     expect(cites('evt_0023')?.priority).toBe('act')
     expect(cites('evt_0026')?.flag).toBe('untrusted_instruction')
     expect(h.items.some((i) => i.refs.some((r) => h.sources[r]?.text.includes('保险箱')))).toBe(true)
-    expect(JSON.stringify(h)).not.toMatch(/all clear/i)
+    expect(h.items.filter((i) => i.priority === 'act').length).toBeGreaterThanOrEqual(5) // not 'all clear'
   })
 })
