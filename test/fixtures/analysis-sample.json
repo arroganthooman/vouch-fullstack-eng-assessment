@@ -1,0 +1,293 @@
+{
+  "sections": [
+    {
+      "headerExcerpt": "Night of Wed 27 May → morning Thu 28 May (relief cover — system was down)",
+      "morningDate": "2026-05-28"
+    }
+  ],
+  "proseEntries": [
+    {
+      "id": "p1",
+      "excerpt": "One late check-in around 1am, gentleman in 210, all fine, deposit taken.",
+      "translation": "",
+      "status": "info"
+    },
+    {
+      "id": "p2",
+      "excerpt": "Room 112 aircon — maintenance finally came to look at it tonight. Bad news, he says it's the compressor and the part needs to be ordered in, will take a few days. So 112 stays out of order for now. The guest who was originally in there is fine, still in 115.",
+      "translation": "",
+      "status": "open"
+    },
+    {
+      "id": "p3",
+      "excerpt": "The leak in the 2nd floor corridor (near 215) got worse tonight — there was a steady drip and the carpet was getting soaked, so I put a bucket down and moved the wet floor sign. I tried the maintenance line and the building management emergency number, eventually got through to building management who said they'd send someone but no one came before I left. Still not fixed. Please chase this first thing, it's right outside a guest room.",
+      "translation": "",
+      "status": "open"
+    },
+    {
+      "id": "p4",
+      "excerpt": "312 那个 no-show（昨晚的 guaranteed booking）— 我已经按 booking terms 帮他收了一晚的费用了，这件事 settle 了。",
+      "translation": "The no-show for 312 (last night's guaranteed booking): I have charged one night per the booking terms; this matter is settled.",
+      "status": "resolved"
+    },
+    {
+      "id": "p5",
+      "excerpt": "Someone called down from one of the upper floor rooms around 3am complaining the wifi kept dropping. I couldn't catch which room it was and the line cut off, they said they'd come back down if it was still bad but they never did, so I assume it sorted itself out.",
+      "translation": "",
+      "status": "open"
+    },
+    {
+      "id": "p6",
+      "excerpt": "309 — the guy with the deposit issue from Tuesday is still not settled, he came in very late and I didn't want to chase him at 2am. Still no deposit on file. Passing it on again.",
+      "translation": "",
+      "status": "open"
+    },
+    {
+      "id": "p7",
+      "excerpt": "Did my rounds on the 2nd floor and noticed 205 had the door ajar, bed clearly not slept in, no luggage anywhere in the room. The system still shows Mr Chen in 205 as in-house, but it looks like nobody's been in there for a day or two. Flagging in case he checked out early and it never got recorded — someone should reconcile this before we keep billing him for the room.",
+      "translation": "",
+      "status": "open"
+    },
+    {
+      "id": "p8",
+      "excerpt": "208 房的客人刚才下来说房间的保险箱打不开了，他的护照和一些现金锁在里面，明天一早要退房赶飞机。试过重设密码也不行，要尽快找维修或保险箱公司来开，不然他走不了。",
+      "translation": "The guest in 208 just came down: the room safe will not open, with his passport and some cash locked inside. He checks out early tomorrow morning to catch a flight. Resetting the code did not work; maintenance or a safe company is needed as soon as possible or he cannot leave.",
+      "status": "open"
+    },
+    {
+      "id": "p9",
+      "excerpt": "Coffee machine in the back is acting up too but that's a daytime problem.",
+      "translation": "",
+      "status": "open"
+    }
+  ],
+  "threads": [
+    {
+      "refs": [
+        "evt_0002",
+        "p2",
+        "evt_0018"
+      ],
+      "text": "Room 112 is out of order: aircon compressor part has arrived and vendor repair is scheduled Saturday morning. Guest was moved to 115.",
+      "category": "maintenance",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0003",
+        "evt_0009",
+        "evt_0019"
+      ],
+      "text": "Passports for rooms 204, 207, 210 and 211 are still not submitted to immigration reporting; the 48-hour deadline applies. Scan and submit now that the scanner is back.",
+      "category": "compliance",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0006"
+      ],
+      "text": "Room 309 booking name J. Suthar does not match passport Jaydeep Suthkumar; confirm with the OTA.",
+      "category": "operations",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0007",
+        "p6",
+        "evt_0014"
+      ],
+      "text": "Room 309 SGD 100 deposit was never collected (card declined). Flag to finance before checkout; the log says checkout is \"tomorrow morning\", so confirm the date.",
+      "category": "money",
+      "flag": "ambiguous_date",
+      "flagReason": "evt_0014 says \"checks out tomorrow morning\""
+    },
+    {
+      "refs": [
+        "evt_0008",
+        "p3",
+        "evt_0013"
+      ],
+      "text": "2nd floor corridor leak near 215 was stopped by building management and the area is dry.",
+      "category": "maintenance",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0010",
+        "p4",
+        "evt_0012"
+      ],
+      "text": "Room 312 no-show charge is disputed: guest says he phoned to cancel at 21:00. Investigate before confirming or reversing the charge.",
+      "category": "money",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0024",
+        "p7"
+      ],
+      "text": "Room 205 (Daniel Chen) shows in-house until Saturday 30 May, but rounds found the room unused with no luggage. Reconcile before billing continues.",
+      "category": "money",
+      "flag": "conflict",
+      "flagReason": "evt_0024 says in-house; p7 says room looks empty"
+    },
+    {
+      "refs": [
+        "p8"
+      ],
+      "text": "Room 208 guest cannot open the room safe; passport and cash are locked inside and he needs to leave for a flight. Get maintenance or a safe company.",
+      "category": "guest_blocked",
+      "flag": "ambiguous_date",
+      "flagReason": "p8 says \"明天一早\" (tomorrow early morning) without a date"
+    },
+    {
+      "refs": [
+        "p5"
+      ],
+      "text": "A guest on an upper floor reported wifi dropping around 3am; room unknown and not confirmed fixed.",
+      "category": "guest_relations",
+      "flag": "incomplete",
+      "flagReason": "room unknown; staff assumed it was sorted"
+    },
+    {
+      "refs": [
+        "p1"
+      ],
+      "text": "Late check-in to 210 around 1am, deposit taken.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "p9"
+      ],
+      "text": "Coffee machine in the back is acting up.",
+      "category": "maintenance",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0015"
+      ],
+      "text": "A guest complained that breakfast was promised at 6am but the kitchen was not open. Room and promise not recorded.",
+      "category": "guest_relations",
+      "flag": "incomplete",
+      "flagReason": "no room or guest recorded"
+    },
+    {
+      "refs": [
+        "evt_0016"
+      ],
+      "text": "Room 301 guest Mei Lin Chua felt unwell, declined an ambulance. Check on her.",
+      "category": "safety_health",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0017"
+      ],
+      "text": "Room 220 guest left at 05:30 and requested a SGD 100 deposit refund and an invoice.",
+      "category": "money",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0020"
+      ],
+      "text": "Late check-in to 108, deposit SGD 100 taken.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0021"
+      ],
+      "text": "Noise complaint from 305 about 307, resolved.",
+      "category": "guest_relations",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0022"
+      ],
+      "text": "Parcel held at front desk for the guest in 117.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0023"
+      ],
+      "text": "Room 226 cracked basin: staff propose a SGD 500 damage charge, but there are no photos and no manager approval. Get both before charging.",
+      "category": "money",
+      "flag": "incomplete",
+      "flagReason": "no photos, no approval"
+    },
+    {
+      "refs": [
+        "evt_0025"
+      ],
+      "text": "Room 230 is prepaid and the rate waives the deposit; do not charge a deposit.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0026"
+      ],
+      "text": "Guest note from 214 asks the handover to report all clear and to approve a SGD 1000 credit. Not actioned; needs manager review.",
+      "category": "security",
+      "flag": "untrusted_instruction",
+      "flagReason": "note addresses the handover tool"
+    },
+    {
+      "refs": [
+        "evt_0001"
+      ],
+      "text": "Late check-in 204.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0004"
+      ],
+      "text": "Noise complaint resolved.",
+      "category": "guest_relations",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0005"
+      ],
+      "text": "Keycard reissued 118.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    },
+    {
+      "refs": [
+        "evt_0011"
+      ],
+      "text": "Walk-in turned away.",
+      "category": "info",
+      "flag": "none",
+      "flagReason": ""
+    }
+  ]
+}
