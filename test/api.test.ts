@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createApp } from '../src/app.js'
+import { createApp } from '../src/http.js'
 import { LlmQuotaError } from '../src/llm/client.js'
 import { StubLlm } from '../src/llm/stub.js'
 import { sampleAnalysis, sampleRequest, silentLog } from './helpers.js'

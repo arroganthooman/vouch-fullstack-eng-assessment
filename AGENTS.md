@@ -20,7 +20,7 @@ These are the product. Every change preserves them, and each has a test.
 
 ## Pipeline
 
-`src/handover.ts` orchestrates: validate (`schema.ts`) → drop events after 07:00 on the morning → one model call (`analysis.ts`: prompt + output schema) that dates prose nights, extracts verbatim prose entries and groups everything into threads → verify all of it (`ground.ts`) → compute state and add source-only items for anything the model left out (`reconcile.ts`) → priority and deterministic flags (`priority.ts`). HTTP, cache and error mapping live in `app.ts`. The LLM is injected as an `LlmClient` (`src/llm/`), so tests swap in `stub.ts`.
+`src/handover.ts` orchestrates: validate (`schema.ts`) → drop events after 07:00 on the morning → one model call (`analysis.ts`: prompt + output schema) that dates prose nights, extracts verbatim prose entries and groups everything into threads → verify all of it (`ground.ts`) → compute state and add source-only items for anything the model left out (`reconcile.ts`) → priority and deterministic flags (`priority.ts`). HTTP, cache and error mapping live in `http.ts`. Entrypoints: `main.ts` (Node server, local and Render) and `index.ts` (Vercel; keep it the only `app.*`/`index.*`/`server.*` file so Vercel's detection is unambiguous). The LLM is injected as an `LlmClient` (`src/llm/`), so tests swap in `stub.ts`.
 
 Golden tests (`test/handover.test.ts`) run on `test/fixtures/analysis-sample.json`, a model response for the sample data. When behaviour changes, update the expectations there, not the grounding code, unless the brief supports the change.
 
