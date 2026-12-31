@@ -76,6 +76,10 @@ export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: Lr
   if (!process.env.VERCEL) {
     app.use('/data/*', serveStatic({ root: './' }))
     app.use('/*', serveStatic({ root: './public' }))
+  } else {
+    // Vercel's CDN serves /index.html but does not map / to it, so / reaches
+    // this function; send the browser to the static page.
+    app.get('/', (c) => c.redirect('/index.html', 302))
   }
 
   return app
