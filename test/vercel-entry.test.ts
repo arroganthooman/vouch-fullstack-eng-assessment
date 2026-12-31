@@ -21,6 +21,12 @@ describe('Vercel entrypoint', () => {
     expect(config.compilerOptions.types).toBeUndefined()
   })
 
+  it('public/data matches data/ (Vercel serves the sample feed from public/)', () => {
+    for (const f of ['events.json', 'night-logs.md']) {
+      expect(readFileSync(`public/data/${f}`, 'utf8'), f).toBe(readFileSync(`data/${f}`, 'utf8'))
+    }
+  })
+
   it('default-exports a working Hono app', async () => {
     const { default: app } = await import('../src/index.js')
     const res = await app.request('/health')

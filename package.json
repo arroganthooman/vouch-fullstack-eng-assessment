@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Night-shift handover service: structured events + free-text logs to an action-first, grounded handover.",
   "scripts": {
-    "dev": "node scripts/copy-data.mjs && tsx watch src/main.ts",
+    "dev": "tsx watch src/main.ts",
     "start": "node dist/main.js",
-    "build": "node scripts/copy-data.mjs && tsc",
+    "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
