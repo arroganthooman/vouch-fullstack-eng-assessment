@@ -34,3 +34,18 @@ describe('Vercel entrypoint', () => {
     expect(await res.json()).toMatchObject({ ok: true })
   })
 })
+
+describe('root path on Vercel', () => {
+  it('redirects / to /index.html when VERCEL is set (the CDN serves the file)', async () => {
+    const { createApp } = await import('../src/http.js')
+    const { silentLog } = await import('./helpers.js')
+    process.env.VERCEL = '1'
+    try {
+      const res = await createApp({ llm: null, log: silentLog }).request('/')
+      expect(res.status).toBe(302)
+      expect(res.headers.get('location')).toBe('/index.html')
+    } finally {
+      delete process.env.VERCEL
+    }
+  })
+})
