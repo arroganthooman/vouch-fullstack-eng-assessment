@@ -71,6 +71,7 @@ export function createApp(deps: { llm: LlmClient | null; log: Logger; cache?: Lr
     }
   })
 
+  // Node server only; on Vercel the CDN serves public/ (including public/data, copied at build).
   app.use('/data/*', serveStatic({ root: './' }))
   app.use('/*', serveStatic({ root: './public' }))
 

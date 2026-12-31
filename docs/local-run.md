@@ -218,7 +218,7 @@ npx tsx scripts/record.ts 2026-05-30 raw.json      # also saves the raw model re
 The server writes one JSON line per pipeline stage to stdout. Every line has `requestId`, `hotelId`, `morningDate` and `inputHash`. Follow one request:
 
 ```bash
-npm run build && node dist/server.js | tee server.log
+npm run build && node dist/main.js | tee server.log
 # in another terminal, after a request:
 jq -c 'select(.requestId == "PASTE-ID") | {stage, msg, reason, drops, latencyMs}' server.log
 ```

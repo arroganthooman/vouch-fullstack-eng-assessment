@@ -1,6 +1,13 @@
 # Decisions
 
-**Time:** planning (reading the brief and data, deciding the design) before the clock. Build clock started 2026-12-30 23:05 (+07:00), first code commit `8b92c7d`. Stop time: see the last commit.
+**Time** (all +07:00):
+- **Planning:** reading the brief and data and deciding the design, before the clock.
+- **Build session:** 2026-12-30 23:05 → 23:30. First code commit `8b92c7d`, ending with the merge of `feat/handover`. Everything the brief asks the service to do was built and tested in this window.
+- **After the session:**
+  - 23:49 → 00:00: local run guide, morning picker limits and quick buttons, request-flow doc, commit-author fix.
+  - 2026-12-31 from 11:00: deployment work. Render needed a card and the card was declined, so I prepared Vercel: entrypoint `src/index.ts`, sample feed copied into `public/` at build.
+  
+  The commit timestamps are the real times.
 
 ## What I built
 

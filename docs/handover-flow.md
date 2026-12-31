@@ -32,7 +32,7 @@ flowchart TD
 
 ## Stage by stage
 
-### 1. HTTP entry: `src/app.ts`
+### 1. HTTP entry: `src/http.ts`
 
 | Step | Check | On failure |
 |---|---|---|
