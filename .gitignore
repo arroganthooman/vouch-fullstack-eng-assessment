@@ -4,5 +4,4 @@ node_modules/
 dist/
 .env
 .vitest/
-public/data/
 .vercel/
