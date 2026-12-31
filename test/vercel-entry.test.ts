@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 // Vercel finds the Hono app by file name (app.*, index.*, server.* at the root,
@@ -11,6 +11,14 @@ describe('Vercel entrypoint', () => {
       ...readdirSync('src').filter((f) => candidate.test(f)).map((f) => `src/${f}`),
     ]
     expect(found).toEqual(['src/index.ts'])
+  })
+
+  it('tsconfig does not pin compilerOptions.types', () => {
+    // Vercel's TypeScript step fails with TS2688 "Cannot find type definition
+    // file for 'node'" when types: ["node"] is set; @types/node is picked up
+    // automatically without it.
+    const config = JSON.parse(readFileSync('tsconfig.json', 'utf8'))
+    expect(config.compilerOptions.types).toBeUndefined()
   })
 
   it('default-exports a working Hono app', async () => {
